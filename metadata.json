@@ -1,0 +1,6 @@
+{
+  "name": "Ministério Amor de Deus",
+  "description": "Aplicativo oficial da igreja Ministério Amor de Deus com gestão de ministérios, escalas, agenda e eventos, caderno de anotações, Bíblia Sagrada completa e redes sociais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
