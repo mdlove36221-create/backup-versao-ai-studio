@@ -1,0 +1,36 @@
+name: Auditoria npm IMAD
+on:
+  push:
+    branches: [auditoria-npm-imad]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolver dependencias sem executar scripts
+        run: npm install --package-lock-only --ignore-scripts 2>&1 | tee npm-resolucao.log
+        shell: bash
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+      - name: Verificar TypeScript
+        run: npm run lint
+        continue-on-error: true
+      - name: Testar compilacao
+        run: npm run build
+      - name: Disponibilizar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-npm-imad
+          path: |
+            package-lock.json
+            npm-resolucao.log
+          if-no-files-found: warn
