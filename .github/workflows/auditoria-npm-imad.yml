@@ -34,3 +34,28 @@ jobs:
             package-lock.json
             npm-resolucao.log
           if-no-files-found: warn
+
+  save-lock:
+    needs: audit
+    if: github.ref == 'refs/heads/auditoria-npm-imad'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: auditoria-npm-imad
+      - uses: actions/download-artifact@v4
+        with:
+          name: auditoria-npm-imad
+          path: audit-output
+      - name: Salvar somente lockfile aprovado
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cp audit-output/package-lock.json package-lock.json
+          git add -f -- package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Salva package-lock validado na auditoria'
+          git push origin HEAD:refs/heads/auditoria-npm-imad
